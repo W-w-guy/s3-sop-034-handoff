@@ -1,0 +1,80 @@
+[
+  {
+    "step_id": "S01",
+    "step_name": "接单",
+    "role": "前台",
+    "support": "无",
+    "tmode": "workmin",
+    "basis": "trigger",
+    "sla": 0.25,
+    "sla_unit": "工作小时",
+    "sla_desc": "15 个工作分钟内（work_hour 0.25）",
+    "output_count": 3,
+    "checklist_count": 3,
+    "cond": "",
+    "expected_due": "2026-12-14T09:10"
+  },
+  {
+    "step_id": "S02",
+    "step_name": "回复会员",
+    "role": "前台",
+    "support": "无",
+    "tmode": "workmin",
+    "basis": "prev_end",
+    "sla": 0.5,
+    "sla_unit": "工作小时",
+    "sla_desc": "接单后 30 个工作分钟内（work_hour 0.5）",
+    "output_count": 3,
+    "checklist_count": 2,
+    "cond": "",
+    "expected_due": "—"
+  },
+  {
+    "step_id": "S03",
+    "step_name": "转交处理",
+    "role": "会员经理",
+    "support": "招商顾问",
+    "tmode": "workday_after",
+    "basis": "prev_end",
+    "sla": 1,
+    "sla_unit": "工作日后",
+    "sla_desc": "第②步选择需转交时，1 个工作日内完成（条件步骤）",
+    "output_count": 2,
+    "checklist_count": 2,
+    "cond": {
+      "key": "need_handoff",
+      "expect": true
+    },
+    "expected_due": "—"
+  },
+  {
+    "step_id": "S04",
+    "step_name": "知识补充判断",
+    "role": "前台",
+    "support": "无",
+    "tmode": "workday_after",
+    "basis": "prev_end",
+    "sla": 1,
+    "sla_unit": "工作日后",
+    "sla_desc": "回复完成后 1 个工作日内完成",
+    "output_count": 2,
+    "checklist_count": 2,
+    "cond": "",
+    "expected_due": "—"
+  },
+  {
+    "step_id": "S05",
+    "step_name": "关闭工单",
+    "role": "前台",
+    "support": "无",
+    "tmode": "none",
+    "basis": "trigger",
+    "sla": "",
+    "sla_unit": "—",
+    "sla_desc": "无固定时限：由关闭动作触发",
+    "output_count": 2,
+    "checklist_count": 2,
+    "cond": "",
+    "expected_due": "—"
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "pid": 2603,
+  "code": "S3-SOP-034",
+  "name": "客服转人工",
+  "tpl_name": "handoff.json",
+  "base_label": "2026-12-11 周五 17:55 发起（临近下班边界）",
+  "base_desc": "虚构工单 HT-2026-0001 于 2026-12-11（周五）17:55 发起转人工",
+  "caliber_note": "workmin = 工作小时数（0.25 = 15 个工作分钟，0.5 = 30 个），只在工作日 09:00–18:00 内消耗，跨夜/跨周末自动顺延；workday = 第 N 个工作日（含起点当日为第 1 个）；workday_after = 第 N 个工作日后（不含起点当日，用于「某步完成后 N 个工作日内」的链式时限）；none = 无固定时限。",
+  "metric": "首次响应时长 = 发起到第②步回复完成的工时；转人工解决率 = 已关闭工单中无需二次转交的占比",
+  "want_due": {
+    "S01": "2026-12-14T09:10",
+    "S02": "—",
+    "S03": "—",
+    "S04": "—",
+    "S05": "—"
+  },
+  "want_steps": 5,
+  "want_scripts": 3,
+  "want_trigger": "faq.handoff_requested",
+  "want_cancel": "handoff.withdrawn",
+  "want_owner_role": "前台",
+  "want_bind": "handoff_ticket",
+  "smoke": {
+    "owner": "虚拟前台甲",
+    "obj_id": "HT-2026-0001",
+    "at": "2026-12-11T17:55"
+  },
+  "smoke_owner": "虚拟前台甲",
+  "mutations": [
+    [
+      "M1 接单时限 15 分钟改成 30 分钟",
+      "pkg/engine.py",
+      "\"tmode\": \"workmin\", \"basis\": \"trigger\", \"sla\": 0.25,",
+      "\"tmode\": \"workmin\", \"basis\": \"trigger\", \"sla\": 0.5,"
+    ],
+    [
+      "M2 回复时限 30 分钟改成 15 分钟",
+      "pkg/engine.py",
+      "\"tmode\": \"workmin\", \"basis\": \"prev_end\", \"after\": \"S01\", \"sla\": 0.5,",
+      "\"tmode\": \"workmin\", \"basis\": \"prev_end\", \"after\": \"S01\", \"sla\": 0.25,"
+    ],
+    [
+      "M3 工时边界判断改坏（恰好 18:00 也顺延）",
+      "pkg/sopkernel.py",
+      "        if left <= avail:",
+      "        if left < avail:"
+    ],
+    [
+      "M4 需转交条件改反",
+      "pkg/engine.py",
+      "\"cond\": {\"key\": \"need_handoff\", \"expect\": True},",
+      "\"cond\": {\"key\": \"need_handoff\", \"expect\": False},"
+    ],
+    [
+      "M5 跳过原因文案改错",
+      "pkg/engine.py",
+      "\"skip_reason\": \"第②步未选择「需转交」，转交步骤自动跳过\"",
+      "\"skip_reason\": \"条件不成立\""
+    ],
+    [
+      "M6 选「否」也调用知识缺口接口",
+      "pkg/engine.py",
+      "if sid == \"S04\" and p.get(\"是否需要补充 FAQ 或知识条目\") == \"是\":",
+      "if sid == \"S04\" and p.get(\"是否需要补充 FAQ 或知识条目\") in (\"是\", \"否\"):"
+    ],
+    [
+      "M12 转交处理改成以触发时刻为基准",
+      "pkg/engine.py",
+      "\"tmode\": \"workday_after\", \"basis\": \"prev_end\", \"after\": \"S02\", \"sla\": 1,\n         \"sla_desc\": \"第②步选择需转交时",
+      "\"tmode\": \"workday_after\", \"basis\": \"trigger\", \"after\": \"S02\", \"sla\": 1,\n         \"sla_desc\": \"第②步选择需转交时"
+    ],
+    [
+      "M7 首步派单人写死常量（不再读事件）",
+      "pkg/sopkernel.py",
+      "        inst[\"steps\"][0][\"assignee\"] = owner",
+      "        inst[\"steps\"][0][\"assignee\"] = \"某个固定负责人\""
+    ],
+    [
+      "M8 取消时只改实例状态、不改待办",
+      "pkg/sopkernel.py",
+      "                s[\"status\"] = STATUS_CANCELLED",
+      "                s[\"status\"] = STATUS_PENDING"
+    ],
+    [
+      "M9 lint 恒返回无错（检查器失明）",
+      "pkg/sopkernel.py",
+      "        return errs, warns\n\n    def publish(tpl):",
+      "        return [], []\n\n    def publish(tpl):"
+    ],
+    [
+      "M10 门禁只判 None（空串也算已填）",
+      "pkg/sopkernel.py",
+      "        lack = [k for k in need if payload.get(k) in (None, \"\", [], {})]",
+      "        lack = [k for k in need if payload.get(k) is None]"
+    ],
+    [
+      "M11 工作日计数把「含当日」改成不含",
+      "pkg/sopkernel.py",
+      "    d, left = cur, n - 1",
+      "    d, left = cur, n"
+    ]
+  ],
+  "ac_map": {
+    "lint": "AC1",
+    "instance": "范围",
+    "due": "AC2",
+    "cond_skip": "AC3",
+    "mock_call": "AC4",
+    "cancel": "范围"
+  }
+}

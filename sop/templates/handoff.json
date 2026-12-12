@@ -1,0 +1,168 @@
+{
+  "template_id": "sop.templates.handoff",
+  "version": "1.0.0",
+  "code": "S3-SOP-034",
+  "trigger": {
+    "event": "faq.handoff_requested",
+    "bind": "handoff_ticket"
+  },
+  "owner_role": "前台",
+  "roles": [
+    "前台",
+    "会员经理",
+    "招商顾问"
+  ],
+  "cancel_on": "handoff.withdrawn",
+  "metric": "首次响应时长 = 发起到第②步回复完成的工时；转人工解决率 = 已关闭工单中无需二次转交的占比",
+  "work": [
+    9,
+    18
+  ],
+  "steps": [
+    {
+      "id": "S01",
+      "name": "接单",
+      "role": "前台",
+      "support": [],
+      "tmode": "workmin",
+      "basis": "trigger",
+      "sla": 0.25,
+      "sla_desc": "15 个工作分钟内（work_hour 0.25）",
+      "outputs": [
+        "会员身份确认记录",
+        "历史会话记录",
+        "命中的知识条目"
+      ],
+      "checklist": [
+        "已查看会员身份",
+        "已查看会话记录",
+        "已查看命中的知识条目"
+      ],
+      "gate": []
+    },
+    {
+      "id": "S02",
+      "name": "回复会员",
+      "role": "前台",
+      "support": [],
+      "tmode": "workmin",
+      "basis": "prev_end",
+      "sla": 0.5,
+      "sla_desc": "接单后 30 个工作分钟内（work_hour 0.5）",
+      "outputs": [
+        "回复方式",
+        "回复摘要",
+        "是否需转交"
+      ],
+      "checklist": [
+        "回复方式是否在允许集合内",
+        "涉及价格谈判/合同承诺/他人信息时是否选择需转交"
+      ],
+      "gate": [
+        "回复方式",
+        "是否需转交"
+      ]
+    },
+    {
+      "id": "S03",
+      "name": "转交处理",
+      "role": "会员经理",
+      "support": [
+        "招商顾问"
+      ],
+      "tmode": "workday_after",
+      "basis": "prev_end",
+      "sla": 1,
+      "sla_desc": "第②步选择需转交时，1 个工作日内完成（条件步骤）",
+      "outputs": [
+        "处理结果",
+        "处理人"
+      ],
+      "checklist": [
+        "处理人是否已确定",
+        "处理结果是否已记录"
+      ],
+      "gate": [],
+      "conditional": {
+        "key": "need_handoff",
+        "expect": true
+      },
+      "skip_reason": "第②步未选择「需转交」，转交步骤自动跳过"
+    },
+    {
+      "id": "S04",
+      "name": "知识补充判断",
+      "role": "前台",
+      "support": [],
+      "tmode": "workday_after",
+      "basis": "prev_end",
+      "sla": 1,
+      "sla_desc": "回复完成后 1 个工作日内完成",
+      "outputs": [
+        "是否需要补充 FAQ 或知识条目",
+        "知识缺口编号（选择是时）"
+      ],
+      "checklist": [
+        "判断结果是否已记录",
+        "选择是时是否已调用知识缺口接口"
+      ],
+      "gate": [
+        "是否需要补充 FAQ 或知识条目"
+      ]
+    },
+    {
+      "id": "S05",
+      "name": "关闭工单",
+      "role": "前台",
+      "support": [],
+      "tmode": "none",
+      "basis": "trigger",
+      "sla": null,
+      "sla_desc": "无固定时限：由关闭动作触发",
+      "outputs": [
+        "关闭说明",
+        "会员满意度（由小程序评价回填，可为空）"
+      ],
+      "checklist": [
+        "关闭说明是否已填",
+        "已确认满意度可留空"
+      ],
+      "gate": []
+    }
+  ],
+  "scripts": [
+    {
+      "id": "T01",
+      "scene": "首次回复",
+      "channel": "小程序客服",
+      "version": "正式版",
+      "vars": [
+        "企业名称",
+        "联系人"
+      ],
+      "body": "{联系人}您好，收到您给{企业名称}的咨询，我先帮您看一下前面的记录，马上给您答复。"
+    },
+    {
+      "id": "T02",
+      "scene": "转人工告知",
+      "channel": "小程序客服",
+      "version": "正式版",
+      "vars": [
+        "企业名称",
+        "联系人"
+      ],
+      "body": "{联系人}您好，这个问题涉及具体条款，我请{企业名称}的会员经理直接跟您确认，稍后会有同事联系您。"
+    },
+    {
+      "id": "T03",
+      "scene": "关闭确认",
+      "channel": "小程序客服",
+      "version": "正式版",
+      "vars": [
+        "企业名称",
+        "联系人"
+      ],
+      "body": "{联系人}您好，{企业名称}这边的问题已经处理完，我先把这个工单关掉，如果还有问题随时找我。"
+    }
+  ]
+}

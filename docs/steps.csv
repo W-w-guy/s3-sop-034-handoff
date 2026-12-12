@@ -1,0 +1,6 @@
+step_id,step_name,role,support,tmode,basis,sla,sla_unit,sla_desc,output_count,checklist_count,cond,expected_due
+S01,接单,前台,无,workmin,trigger,0.25,工作小时,15 个工作分钟内（work_hour 0.25）,3,3,,2026-12-14T09:10
+S02,回复会员,前台,无,workmin,prev_end,0.5,工作小时,接单后 30 个工作分钟内（work_hour 0.5）,3,2,,—
+S03,转交处理,会员经理,招商顾问,workday_after,prev_end,1,工作日后,第②步选择需转交时，1 个工作日内完成（条件步骤）,2,2,"{'key': 'need_handoff', 'expect': True}",—
+S04,知识补充判断,前台,无,workday_after,prev_end,1,工作日后,回复完成后 1 个工作日内完成,2,2,,—
+S05,关闭工单,前台,无,none,trigger,,—,无固定时限：由关闭动作触发,2,2,,—
